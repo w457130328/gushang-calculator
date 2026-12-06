@@ -94,7 +94,7 @@ function EquipmentSection({
         </Button>
       </CardHeader>
       <CardContent className="pt-0">
-        <Table className="min-w-[760px]">
+        <Table className="w-auto min-w-[720px]">
           <TableHeader>
             <TableRow>
               <TableHead className="w-[150px]">名称</TableHead>
@@ -124,34 +124,42 @@ function EquipmentSection({
                   </TableCell>
                   {showDamage ? (
                     <TableCell className="text-right">
-                      <CellNumber
-                        value={value.row.damage}
-                        onChange={(damage) => onUpdate(value.row.id, { damage })}
-                      />
+                      <div className="flex justify-end">
+                        <CellNumber
+                          value={value.row.damage}
+                          onChange={(damage) => onUpdate(value.row.id, { damage })}
+                        />
+                      </div>
                     </TableCell>
                   ) : null}
                   {showAgility ? (
                     <TableCell className="text-right">
-                      <CellNumber
-                        value={value.row.agility}
-                        onChange={(agility) => onUpdate(value.row.id, { agility })}
-                      />
+                      <div className="flex justify-end">
+                        <CellNumber
+                          value={value.row.agility}
+                          onChange={(agility) => onUpdate(value.row.id, { agility })}
+                        />
+                      </div>
                     </TableCell>
                   ) : null}
                   {showFixed ? (
                     <TableCell className="text-right">
-                      <CellNumber
-                        value={value.row.fixed}
-                        onChange={(fixed) => onUpdate(value.row.id, { fixed })}
-                      />
+                      <div className="flex justify-end">
+                        <CellNumber
+                          value={value.row.fixed}
+                          onChange={(fixed) => onUpdate(value.row.id, { fixed })}
+                        />
+                      </div>
                     </TableCell>
                   ) : null}
                   <TableCell className="text-right">
-                    <CellNumber
-                      value={value.row.price}
-                      step={0.01}
-                      onChange={(price) => onUpdate(value.row.id, { price })}
-                    />
+                    <div className="flex justify-end">
+                      <CellNumber
+                        value={value.row.price}
+                        step={0.01}
+                        onChange={(price) => onUpdate(value.row.id, { price })}
+                      />
+                    </div>
                   </TableCell>
                   <TableCell className="text-right font-medium tabular-nums">
                     {formatNumber(value.value)}

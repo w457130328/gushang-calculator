@@ -327,7 +327,7 @@ export function MonsterConfigPage() {
                     还没有怪物，先添加怪物种类。
                   </div>
                 ) : (
-                  <Table className="min-w-[860px]">
+                  <Table className="w-auto min-w-[820px]">
                     <TableHeader>
                       <TableRow>
                         <TableHead className="w-[120px]">分组</TableHead>
@@ -368,20 +368,26 @@ export function MonsterConfigPage() {
                               />
                             </TableCell>
                             <TableCell className="text-right">
-                              <ResistanceInput
-                                value={value.resistance}
-                                onChange={(resistance) =>
-                                  setMonsterResistance(active.level, monster.id, { resistance })
-                                }
-                              />
+                              <div className="flex justify-end">
+                                <ResistanceInput
+                                  value={value.resistance}
+                                  onChange={(resistance) =>
+                                    setMonsterResistance(active.level, monster.id, { resistance })
+                                  }
+                                />
+                              </div>
                             </TableCell>
                             <TableCell className="text-right">
-                              <ResistanceInput
-                                value={value.subResistance}
-                                onChange={(subResistance) =>
-                                  setMonsterResistance(active.level, monster.id, { subResistance })
-                                }
-                              />
+                              <div className="flex justify-end">
+                                <ResistanceInput
+                                  value={value.subResistance}
+                                  onChange={(subResistance) =>
+                                    setMonsterResistance(active.level, monster.id, {
+                                      subResistance,
+                                    })
+                                  }
+                                />
+                              </div>
                             </TableCell>
                             <TableCell>
                               <Button
