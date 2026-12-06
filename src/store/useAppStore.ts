@@ -505,8 +505,25 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'gushang-calculator-v1',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => safeStorage),
+      migrate: (persistedState, version) => {
+        if (version < 2) {
+          const previous = (persistedState ?? {}) as Record<string, unknown>;
+          return {
+            ...previous,
+            character: cloneCharacter(DEFAULT_CHARACTER),
+            team: cloneTeam(DEFAULT_TEAM),
+            detailBase: cloneCharacter(DEFAULT_DETAIL_BASE),
+            detailTarget: cloneCharacter(DEFAULT_DETAIL_TARGET),
+            gemBase: cloneCharacter(DEFAULT_GEM_BASE),
+            gemUpgrades: [],
+            monsterConfig: cloneMonsterConfig(DEFAULT_MONSTER_CONFIG),
+            shoeBaseAgility: DEFAULT_SHOE_BASE_AGILITY,
+          };
+        }
+        return persistedState;
+      },
       partialize: (state) => ({
         character: state.character,
         team: state.team,
