@@ -114,7 +114,7 @@ export function MonsterConfigPage() {
   const [levelError, setLevelError] = React.useState('');
 
   const [addMonsterOpen, setAddMonsterOpen] = React.useState(false);
-  const [newGroup, setNewGroup] = React.useState('小鬼');
+  const [newGroup, setNewGroup] = React.useState('');
   const [newName, setNewName] = React.useState('');
   const [newNote, setNewNote] = React.useState('');
   const [monsterError, setMonsterError] = React.useState('');
@@ -199,7 +199,7 @@ export function MonsterConfigPage() {
           <div className="space-y-2 text-sm leading-relaxed text-muted-foreground">
             <p>
               当前人物 <span className="font-medium text-foreground">{character.level} 级</span>
-              。默认 113/175 都是空表，不内置任何抗性数值；先在这里录入你当前等级的数值。录入后，固伤计算页的“按怪物选择”就会按等级显示。
+              。默认 113/175 都是空表，不内置怪物种类和抗性数值；先在下面添加怪物，再录入你当前等级的数值。录入后，固伤计算页的“按怪物选择”就会按等级显示。
             </p>
             <p>
               如果你在 113 级，记得先把固伤计算页的等级改成 113，再点上面的“113 级”标签录入；怪物选择读的是计算页当前等级。
@@ -496,6 +496,7 @@ export function MonsterConfigPage() {
         onOpenChange={(open) => {
           setAddMonsterOpen(open);
           if (!open) {
+            setNewGroup('');
             setNewName('');
             setNewNote('');
             setMonsterError('');

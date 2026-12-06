@@ -505,11 +505,11 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'gushang-calculator-v1',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => safeStorage),
       migrate: (persistedState, version) => {
+        const previous = (persistedState ?? {}) as Record<string, unknown>;
         if (version < 2) {
-          const previous = (persistedState ?? {}) as Record<string, unknown>;
           return {
             ...previous,
             character: cloneCharacter(DEFAULT_CHARACTER),
@@ -520,6 +520,13 @@ export const useAppStore = create<AppState>()(
             gemUpgrades: [],
             monsterConfig: cloneMonsterConfig(DEFAULT_MONSTER_CONFIG),
             shoeBaseAgility: DEFAULT_SHOE_BASE_AGILITY,
+          };
+        }
+        if (version < 3) {
+          // v2 里还留着旧的怪物种类，清空为纯空表
+          return {
+            ...previous,
+            monsterConfig: cloneMonsterConfig(DEFAULT_MONSTER_CONFIG),
           };
         }
         return persistedState;

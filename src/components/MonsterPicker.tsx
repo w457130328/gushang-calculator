@@ -14,6 +14,23 @@ export function MonsterPicker({ level, onPick, className }: MonsterPickerProps) 
   const levelTable = getMonsterLevel(config, level);
   const groups = [...new Set(config.monsters.map((monster) => monster.group))];
 
+  if (config.monsters.length === 0) {
+    return (
+      <div className={className}>
+        <Select disabled aria-label="按怪物选择抗性">
+          <option>还没有怪物种类</option>
+        </Select>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+          去{' '}
+          <Link to="/monster-config" className="text-accent underline-offset-2 hover:underline">
+            抗性配置
+          </Link>{' '}
+          添加怪物和抗性。
+        </p>
+      </div>
+    );
+  }
+
   if (!levelTable) {
     return (
       <div className={className}>
