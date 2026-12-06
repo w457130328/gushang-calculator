@@ -289,7 +289,7 @@ export function TeamPage() {
                     <TableCell className="text-muted-foreground">
                       {member.configured ? SECT_LABELS[member.input.sect] : '未设置'}
                     </TableCell>
-                    <TableCell>{main.label}</TableCell>
+                    <TableCell>{configured ? main.label : '—'}</TableCell>
                     <TableCell className="text-right tabular-nums">
                       {configured ? formatNumber(main.main) : '—'}
                     </TableCell>
@@ -299,7 +299,7 @@ export function TeamPage() {
                     <TableCell className="text-right font-semibold tabular-nums text-accent">
                       {configured ? formatNumber(main.total) : '—'}
                     </TableCell>
-                    <TableCell>{alt?.label ?? '—'}</TableCell>
+                    <TableCell>{configured ? (alt?.label ?? '—') : '—'}</TableCell>
                     <TableCell className="text-right tabular-nums">
                       {configured ? formatNumber(alt?.main) : '—'}
                     </TableCell>
