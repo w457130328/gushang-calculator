@@ -57,7 +57,7 @@ export function DataDialog({ trigger }: { trigger: React.ReactNode }) {
         <DialogHeader>
           <DialogTitle>数据与备份</DialogTitle>
           <DialogDescription>
-            配置只保存在当前浏览器。导出 JSON 可以备份或发给朋友；导入会覆盖当前角色与五开配置。
+            配置只保存在当前浏览器。导出 JSON 可以备份或发给朋友；导入会覆盖当前角色、五开配置和怪物抗性配置。
           </DialogDescription>
         </DialogHeader>
 

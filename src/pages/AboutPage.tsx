@@ -106,6 +106,12 @@ export function AboutPage() {
               · 五开页固定 5 个槽位；编辑某个槽位时可以用“通用字段应用到全部”批量改等级/敏捷/装备。
             </p>
             <p>
+              · 怪物抗性按等级维护：先在<Link to="/monster-config" className="mx-1 text-accent underline-offset-2 hover:underline">
+                抗性配置
+              </Link>
+              页添加等级/怪物并填数值，再把计算页等级调到对应等级，“按怪物选择”就会读取那张表。
+            </p>
+            <p>
               · 公式细节在<Link to="/formula" className="mx-1 text-accent underline-offset-2 hover:underline">
                 固伤公式
               </Link>

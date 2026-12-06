@@ -61,6 +61,28 @@ export const schemeSchema = z.object({
   team: teamSchema,
 });
 
+export const monsterDefinitionSchema = z.object({
+  id: z.string().min(1),
+  group: z.string().min(1).max(20),
+  name: z.string().min(1).max(40),
+  note: z.string().max(80).optional(),
+});
+
+export const monsterResistanceValueSchema = z.object({
+  resistance: z.number().min(0).max(100).optional(),
+  subResistance: z.number().min(0).max(100).optional(),
+});
+
+export const monsterResistanceLevelSchema = z.object({
+  level: z.number().min(0).max(999),
+  values: z.record(z.string(), monsterResistanceValueSchema),
+});
+
+export const monsterResistanceConfigSchema = z.object({
+  monsters: z.array(monsterDefinitionSchema),
+  levels: z.array(monsterResistanceLevelSchema),
+});
+
 export const exportedStateSchema = z
   .object({
     version: z.literal(1).optional(),
@@ -69,6 +91,7 @@ export const exportedStateSchema = z
     schemes: z.array(schemeSchema).optional(),
     detailBase: characterSchema.optional(),
     detailTarget: characterSchema.optional(),
+    monsterConfig: monsterResistanceConfigSchema.optional(),
   })
   .passthrough();
 

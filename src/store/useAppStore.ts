@@ -12,12 +12,20 @@ import {
   DEFAULT_SHOE_BASE_AGILITY,
   DEFAULT_TEAM,
 } from '@/domain/defaults';
+import {
+  cloneMonsterConfig,
+  DEFAULT_MONSTER_CONFIG,
+  monsterId,
+} from '@/domain/data/monsterConfig';
 import { exportedStateSchema } from '@/domain/schema';
 import type {
   CharacterInput,
   EquipmentCategory,
   EquipmentRow,
   GemUpgrade,
+  MonsterDefinition,
+  MonsterResistanceConfig,
+  MonsterResistanceValue,
   SavedScheme,
 } from '@/domain/types';
 
@@ -33,6 +41,7 @@ interface AppState {
   gemUpgrades: GemUpgrade[];
   equipmentRows: Record<EquipmentCategory, EquipmentRow[]>;
   shoeBaseAgility: number;
+  monsterConfig: MonsterResistanceConfig;
   theme: Theme;
 
   setCharacter: (next: CharacterInput) => void;
@@ -69,6 +78,16 @@ interface AppState {
   addEquipmentRow: (category: EquipmentCategory) => void;
   removeEquipmentRow: (category: EquipmentCategory, id: string) => void;
   setShoeBaseAgility: (value: number) => void;
+
+  addMonsterLevel: (level: number, copyFromLevel?: number) => void;
+  removeMonsterLevel: (level: number) => void;
+  copyMonsterLevelValues: (fromLevel: number, toLevel: number) => void;
+  clearMonsterLevel: (level: number) => void;
+  addMonster: (definition: Omit<MonsterDefinition, 'id'>) => void;
+  updateMonster: (id: string, patch: Partial<Omit<MonsterDefinition, 'id'>>) => void;
+  removeMonster: (id: string) => void;
+  setMonsterResistance: (level: number, id: string, patch: MonsterResistanceValue) => void;
+  resetMonsterConfig: () => void;
 
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
@@ -164,6 +183,7 @@ export const useAppStore = create<AppState>()(
         earring: DEFAULT_EQUIPMENT_ROWS.earring.map((row) => ({ ...row })),
       },
       shoeBaseAgility: DEFAULT_SHOE_BASE_AGILITY,
+      monsterConfig: cloneMonsterConfig(DEFAULT_MONSTER_CONFIG),
       theme: initialTheme(),
 
       setCharacter: (next) => set({ character: cloneCharacter(next) }),
@@ -290,6 +310,131 @@ export const useAppStore = create<AppState>()(
         })),
       setShoeBaseAgility: (value) => set({ shoeBaseAgility: value }),
 
+      addMonsterLevel: (level, copyFromLevel) =>
+        set((state) => {
+          if (state.monsterConfig.levels.some((item) => item.level === level)) return {};
+          const source =
+            copyFromLevel !== undefined
+              ? state.monsterConfig.levels.find((item) => item.level === copyFromLevel)
+              : undefined;
+          const values = source
+            ? Object.fromEntries(
+                Object.entries(source.values).map(([id, value]) => [id, { ...value }]),
+              )
+            : {};
+          const levels = [...state.monsterConfig.levels, { level, values }].sort(
+            (a, b) => a.level - b.level,
+          );
+          return { monsterConfig: { ...state.monsterConfig, levels } };
+        }),
+      removeMonsterLevel: (level) =>
+        set((state) => ({
+          monsterConfig: {
+            ...state.monsterConfig,
+            levels: state.monsterConfig.levels.filter((item) => item.level !== level),
+          },
+        })),
+      copyMonsterLevelValues: (fromLevel, toLevel) =>
+        set((state) => {
+          const source = state.monsterConfig.levels.find((item) => item.level === fromLevel);
+          if (!source) return {};
+          return {
+            monsterConfig: {
+              ...state.monsterConfig,
+              levels: state.monsterConfig.levels.map((item) =>
+                item.level === toLevel
+                  ? {
+                      ...item,
+                      values: Object.fromEntries(
+                        Object.entries(source.values).map(([id, value]) => [id, { ...value }]),
+                      ),
+                    }
+                  : item,
+              ),
+            },
+          };
+        }),
+      clearMonsterLevel: (level) =>
+        set((state) => ({
+          monsterConfig: {
+            ...state.monsterConfig,
+            levels: state.monsterConfig.levels.map((item) =>
+              item.level === level ? { ...item, values: {} } : item,
+            ),
+          },
+        })),
+      addMonster: (definition) =>
+        set((state) => {
+          const id = monsterId(definition.group, definition.name);
+          if (state.monsterConfig.monsters.some((monster) => monster.id === id)) return {};
+          return {
+            monsterConfig: {
+              ...state.monsterConfig,
+              monsters: [...state.monsterConfig.monsters, { ...definition, id }],
+            },
+          };
+        }),
+      updateMonster: (id, patch) =>
+        set((state) => {
+          const current = state.monsterConfig.monsters.find((monster) => monster.id === id);
+          if (!current) return {};
+          const nextGroup = patch.group ?? current.group;
+          const nextName = patch.name ?? current.name;
+          const nextId = monsterId(nextGroup, nextName);
+          if (
+            nextId !== id &&
+            state.monsterConfig.monsters.some((monster) => monster.id === nextId)
+          ) {
+            return {};
+          }
+          return {
+            monsterConfig: {
+              monsters: state.monsterConfig.monsters.map((monster) =>
+                monster.id === id ? { ...monster, ...patch, id: nextId } : monster,
+              ),
+              levels: state.monsterConfig.levels.map((level) => {
+                if (nextId === id) return level;
+                const values = { ...level.values };
+                if (values[id] !== undefined) {
+                  values[nextId] = values[id];
+                  delete values[id];
+                }
+                return { ...level, values };
+              }),
+            },
+          };
+        }),
+      removeMonster: (id) =>
+        set((state) => ({
+          monsterConfig: {
+            monsters: state.monsterConfig.monsters.filter((monster) => monster.id !== id),
+            levels: state.monsterConfig.levels.map((level) => {
+              const values = { ...level.values };
+              delete values[id];
+              return { ...level, values };
+            }),
+          },
+        })),
+      setMonsterResistance: (level, id, patch) =>
+        set((state) => ({
+          monsterConfig: {
+            ...state.monsterConfig,
+            levels: state.monsterConfig.levels.map((item) =>
+              item.level === level
+                ? {
+                    ...item,
+                    values: {
+                      ...item.values,
+                      [id]: { ...(item.values[id] ?? {}), ...patch },
+                    },
+                  }
+                : item,
+            ),
+          },
+        })),
+      resetMonsterConfig: () =>
+        set({ monsterConfig: cloneMonsterConfig(DEFAULT_MONSTER_CONFIG) }),
+
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' })),
 
@@ -303,6 +448,7 @@ export const useAppStore = create<AppState>()(
             schemes: state.schemes,
             detailBase: state.detailBase,
             detailTarget: state.detailTarget,
+            monsterConfig: state.monsterConfig,
           },
           null,
           2,
@@ -332,6 +478,9 @@ export const useAppStore = create<AppState>()(
           detailTarget: data.detailTarget
             ? cloneCharacter(data.detailTarget as CharacterInput)
             : get().detailTarget,
+          monsterConfig: data.monsterConfig
+            ? cloneMonsterConfig(data.monsterConfig as MonsterResistanceConfig)
+            : get().monsterConfig,
         });
         return { ok: true };
       },
@@ -351,6 +500,7 @@ export const useAppStore = create<AppState>()(
             earring: DEFAULT_EQUIPMENT_ROWS.earring.map((row) => ({ ...row })),
           },
           shoeBaseAgility: DEFAULT_SHOE_BASE_AGILITY,
+          monsterConfig: cloneMonsterConfig(DEFAULT_MONSTER_CONFIG),
         }),
     }),
     {
@@ -367,6 +517,7 @@ export const useAppStore = create<AppState>()(
         gemUpgrades: state.gemUpgrades,
         equipmentRows: state.equipmentRows,
         shoeBaseAgility: state.shoeBaseAgility,
+        monsterConfig: state.monsterConfig,
         theme: state.theme,
       }),
     },

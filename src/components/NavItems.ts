@@ -4,6 +4,7 @@ import {
   Footprints,
   Gem,
   Home,
+  Settings2,
   Shield,
   Shirt,
   Swords,
@@ -31,6 +32,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/agility', label: '敏捷套', description: '三件/五件套对比', icon: Footprints },
   { to: '/waist-shoes', label: '固伤腰鞋', description: '换腰鞋的基础伤害差', icon: Shirt },
   { to: '/formula', label: '固伤公式', description: '公式与系数速查', icon: BookOpen },
+  { to: '/monster-config', label: '抗性配置', description: '按等级维护怪物抗性', icon: Settings2 },
 ];
 
 export const MOBILE_NAV: NavItem[] = [

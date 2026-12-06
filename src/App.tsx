@@ -11,6 +11,7 @@ import { EquipmentComparePage } from '@/pages/EquipmentComparePage';
 import { FormulaPage } from '@/pages/FormulaPage';
 import { GemUpgradePage } from '@/pages/GemUpgradePage';
 import { HomePage } from '@/pages/HomePage';
+import { MonsterConfigPage } from '@/pages/MonsterConfigPage';
 import { ResistancePage } from '@/pages/ResistancePage';
 import { TeamPage } from '@/pages/TeamPage';
 import { WaistShoePage } from '@/pages/WaistShoePage';
@@ -60,6 +61,7 @@ export default function App() {
           <Route path="agility" element={<AgilitySetPage />} />
           <Route path="waist-shoes" element={<WaistShoePage />} />
           <Route path="formula" element={<FormulaPage />} />
+          <Route path="monster-config" element={<MonsterConfigPage />} />
           <Route path="compare" element={<ComparePage />} />
           <Route path="about" element={<AboutPage />} />
           <Route path="*" element={<NotFoundPage />} />

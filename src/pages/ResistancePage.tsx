@@ -114,6 +114,7 @@ export function ResistancePage() {
           />
           <div className="sm:col-span-2 xl:col-span-4">
             <MonsterPicker
+              level={character.level}
               onPick={(monsterResistance) => updateCharacter({ monsterResistance })}
               className="max-w-md"
             />

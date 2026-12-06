@@ -229,7 +229,10 @@ export function CharacterForm({
             />
             <div className="space-y-1.5">
               <Label>按怪物选择</Label>
-              <MonsterPicker onPick={(monsterResistance) => update({ monsterResistance })} />
+              <MonsterPicker
+                level={value.level}
+                onPick={(monsterResistance) => update({ monsterResistance })}
+              />
               <p className="text-xs leading-relaxed text-muted-foreground">
                 仅填入主抗性；主副不同时请按需要手动调整
               </p>

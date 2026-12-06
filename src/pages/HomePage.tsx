@@ -50,7 +50,7 @@ export function HomePage() {
         </div>
 
         <div className="relative mt-6 grid gap-3 sm:grid-cols-3">
-          <StatCard label="功能页" value="9" hint="计算、抗性、五开与对比" tone="primary" />
+          <StatCard label="功能页" value="9" hint="外加抗性配置，按等级维护怪物抗性" tone="primary" />
           <StatCard label="流派" value="7" hint="女儿技/暗、地府白/黑、无底洞秒/奶、普陀" tone="accent" />
           <StatCard
             label="数据"
@@ -65,7 +65,9 @@ export function HomePage() {
         <div className="mb-3 flex items-end justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold">功能入口</h2>
-            <p className="text-sm text-muted-foreground">九个功能页，按 Excel 的用途一一对应。</p>
+            <p className="text-sm text-muted-foreground">
+              九个功能页 + 抗性配置，按 Excel 的用途一一对应。
+            </p>
           </div>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

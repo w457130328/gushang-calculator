@@ -137,3 +137,25 @@ export interface SavedScheme {
   character: CharacterInput;
   team: CharacterInput[];
 }
+
+export interface MonsterDefinition {
+  id: string;
+  group: string;
+  name: string;
+  note?: string;
+}
+
+export interface MonsterResistanceValue {
+  resistance?: number;
+  subResistance?: number;
+}
+
+export interface MonsterResistanceLevel {
+  level: number;
+  values: Record<string, MonsterResistanceValue>;
+}
+
+export interface MonsterResistanceConfig {
+  monsters: MonsterDefinition[];
+  levels: MonsterResistanceLevel[];
+}
