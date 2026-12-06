@@ -157,7 +157,7 @@ function newId(prefix: string): string {
 function cloneTeam(team: CharacterInput[]): CharacterInput[] {
   const next = team.slice(0, 5).map(cloneCharacter);
   while (next.length < 5) {
-    next.push(createCharacter({ name: `队员${next.length}` }));
+    next.push(createCharacter());
   }
   return next;
 }

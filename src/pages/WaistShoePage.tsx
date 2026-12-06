@@ -193,7 +193,7 @@ const DEFAULT_SHOE: PairState = {
 };
 
 export function WaistShoePage() {
-  const [level, setLevel] = React.useState(175);
+  const [level, setLevel] = React.useState(113);
   const [school, setSchool] = React.useState<SchoolKey>('putuo');
   const [belt, setBelt] = React.useState<PairState>(DEFAULT_BELT);
   const [shoe, setShoe] = React.useState<PairState>(DEFAULT_SHOE);

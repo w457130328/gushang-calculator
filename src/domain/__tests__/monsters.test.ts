@@ -7,17 +7,17 @@ import {
 } from '../data/monsterConfig';
 
 describe('怪物抗性配置', () => {
-  it('内置 175 级参考表，113 级留空', () => {
+  it('默认只保留 113/175 空表，不内置任何抗性数值', () => {
     const level175 = getMonsterLevel(DEFAULT_MONSTER_CONFIG, 175);
     const level113 = getMonsterLevel(DEFAULT_MONSTER_CONFIG, 113);
 
     expect(level175).toBeDefined();
     expect(level113).toBeDefined();
-    expect(getMonsterValue(DEFAULT_MONSTER_CONFIG, 175, monsterId('小鬼', '马面'))?.resistance).toBe(9);
-    expect(getMonsterValue(DEFAULT_MONSTER_CONFIG, 175, monsterId('大鬼', '鬼将'))?.resistance).toBe(5);
-    expect(getMonsterValue(DEFAULT_MONSTER_CONFIG, 175, monsterId('铃铛', '小怪'))?.resistance).toBe(19);
-    expect(getMonsterValue(DEFAULT_MONSTER_CONFIG, 113, monsterId('小鬼', '马面'))).toBeUndefined();
+    expect(Object.keys(level175?.values ?? {})).toHaveLength(0);
     expect(Object.keys(level113?.values ?? {})).toHaveLength(0);
+    expect(getMonsterValue(DEFAULT_MONSTER_CONFIG, 175, monsterId('小鬼', '马面'))).toBeUndefined();
+    expect(getMonsterValue(DEFAULT_MONSTER_CONFIG, 113, monsterId('小鬼', '马面'))).toBeUndefined();
+    expect(DEFAULT_MONSTER_CONFIG.monsters.length).toBeGreaterThan(0);
   });
 
   it('同名怪物在不同分组下 id 不冲突', () => {

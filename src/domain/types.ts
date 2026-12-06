@@ -98,6 +98,7 @@ export interface CharacterResult {
 export interface TeamMemberResult {
   input: CharacterInput;
   result: CharacterResult;
+  configured: boolean;
 }
 
 export interface TeamResult {

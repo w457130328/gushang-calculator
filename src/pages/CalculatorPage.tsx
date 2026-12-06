@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { NumberField } from '@/components/ui/number-field';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { calcCharacter, calcCharacterWithTargets } from '@/domain/calc/character';
+import { calcCharacter, calcCharacterWithTargets, isBlankCharacter } from '@/domain/calc/character';
 import { getSchool, schoolsForSect, SECT_LABELS } from '@/domain/data/sects';
 import {
   DEFAULT_ALT_TARGETS,
@@ -49,7 +49,7 @@ export function CalculatorPage() {
       <PageHeader
         icon={Calculator}
         title="固伤计算"
-        description="一套输入，实时算出 7 种流派的主秒、副秒与总输出。默认 175 级示例，可直接改数或用“载入 Excel 样例”核对。"
+        description="一套输入，实时算出 7 种流派的主秒、副秒与总输出。默认空白 113 级模板，可直接改数或用“载入 Excel 样例”核对。"
         actions={
           <>
             <SaveSchemeButton />
@@ -65,7 +65,7 @@ export function CalculatorPage() {
               type="button"
               variant="ghost"
               onClick={() => {
-                if (window.confirm('恢复为默认的 175 级示例配置？')) resetCharacter();
+                if (window.confirm('恢复为空白默认配置？')) resetCharacter();
               }}
             >
               <RotateCcw className="h-4 w-4" />
@@ -90,69 +90,88 @@ export function CalculatorPage() {
         </Card>
 
         <div className="min-w-0 space-y-4 xl:sticky xl:top-6 xl:max-h-[calc(100vh-3rem)] xl:self-start xl:overflow-y-auto xl:pb-2 xl:pr-1 scrollbar-thin">
-          <ResultSummary result={activeResult} />
+          {isBlankCharacter(character) ? (
+            <Card className="border-dashed">
+              <CardContent className="space-y-2 p-6 text-center text-sm leading-relaxed text-muted-foreground">
+                <p className="font-medium text-foreground">当前是空白 113 级模板</p>
+                <p>填写左侧的等级、技能、敏捷和装备后，这里会显示 7 流派结果。</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCharacter(EXCEL_SAMPLE_CHARACTER)}
+                >
+                  载入 Excel 样例看看
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <>
+              <ResultSummary result={activeResult} />
 
-          <Card>
-            <CardContent className="p-4">
-              <Tabs value={mode} onValueChange={(value) => setMode(value as TargetMode)}>
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="max">常规（最大秒数）</TabsTrigger>
-                  <TabsTrigger value="custom">从马面开始</TabsTrigger>
-                </TabsList>
-                <TabsContent value="max">
-                  <ResultTable result={normalResult} highlightSect={character.sect} />
-                </TabsContent>
-                <TabsContent value="custom">
-                  <div className="mb-3 space-y-3">
-                    <div className="grid grid-cols-2 gap-3">
-                      <NumberField
-                        label="主秒数"
-                        value={mainTargets}
-                        onChange={setMainTargets}
-                        min={1}
-                        hint="主流派（技/白/秒/普陀）"
-                      />
-                      <NumberField
-                        label="副秒数"
-                        value={altTargets}
-                        onChange={setAltTargets}
-                        min={1}
-                        hint="备用流派（暗/黑/奶）"
-                      />
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setMainTargets(1);
-                          setAltTargets(2);
-                        }}
-                      >
-                        1 / 2
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setMainTargets(2);
-                          setAltTargets(3);
-                        }}
-                      >
-                        2 / 3
-                      </Button>
-                      <Button type="button" variant="outline" size="sm" onClick={setMaxTargets}>
-                        按最大秒数
-                      </Button>
-                    </div>
-                  </div>
-                  <ResultTable result={customResult} highlightSect={character.sect} />
-                </TabsContent>
-              </Tabs>
-            </CardContent>
-          </Card>
+              <Card>
+                <CardContent className="p-4">
+                  <Tabs value={mode} onValueChange={(value) => setMode(value as TargetMode)}>
+                    <TabsList className="grid w-full grid-cols-2">
+                      <TabsTrigger value="max">常规（最大秒数）</TabsTrigger>
+                      <TabsTrigger value="custom">从马面开始</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="max">
+                      <ResultTable result={normalResult} highlightSect={character.sect} />
+                    </TabsContent>
+                    <TabsContent value="custom">
+                      <div className="mb-3 space-y-3">
+                        <div className="grid grid-cols-2 gap-3">
+                          <NumberField
+                            label="主秒数"
+                            value={mainTargets}
+                            onChange={setMainTargets}
+                            min={1}
+                            hint="主流派（技/白/秒/普陀）"
+                          />
+                          <NumberField
+                            label="副秒数"
+                            value={altTargets}
+                            onChange={setAltTargets}
+                            min={1}
+                            hint="备用流派（暗/黑/奶）"
+                          />
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setMainTargets(1);
+                              setAltTargets(2);
+                            }}
+                          >
+                            1 / 2
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setMainTargets(2);
+                              setAltTargets(3);
+                            }}
+                          >
+                            2 / 3
+                          </Button>
+                          <Button type="button" variant="outline" size="sm" onClick={setMaxTargets}>
+                            按最大秒数
+                          </Button>
+                        </div>
+                      </div>
+                      <ResultTable result={customResult} highlightSect={character.sect} />
+                    </TabsContent>
+                  </Tabs>
+                </CardContent>
+              </Card>
+            </>
+          )}
 
           <Card className="border-border/70 bg-muted/30">
             <CardContent className="space-y-2 p-4 text-xs leading-relaxed text-muted-foreground">

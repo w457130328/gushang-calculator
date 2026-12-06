@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { calcCharacter, calcCharacterWithTargets, calcResistanceTable, calcTeam } from '../calc/character';
-import { createCharacter, DEFAULT_CHARACTER, DEFAULT_TEAM } from '../defaults';
+import {
+  createCharacter,
+  DEFAULT_CHARACTER,
+  DEFAULT_TEAM,
+  EXCEL_LEADER_SAMPLE,
+  EXCEL_SAMPLE_TEAM,
+} from '../defaults';
 import type { SchoolKey } from '../types';
 
 const SAMPLE = createCharacter({
@@ -64,7 +70,7 @@ describe('calcCharacter - Excel 固伤计算样例', () => {
 });
 
 describe('calcCharacter - Excel 队长样例', () => {
-  const result = calcCharacter(DEFAULT_CHARACTER);
+  const result = calcCharacter(EXCEL_LEADER_SAMPLE);
 
   for (const [key, expected] of Object.entries(leaderExpected) as [
     SchoolKey,
@@ -81,7 +87,7 @@ describe('calcCharacter - Excel 队长样例', () => {
 });
 
 describe('calcCharacterWithTargets - 从马面开始', () => {
-  const result = calcCharacterWithTargets(DEFAULT_CHARACTER, 1, 2);
+  const result = calcCharacterWithTargets(EXCEL_LEADER_SAMPLE, 1, 2);
   const expected: Record<SchoolKey, { main: number; sub: number | null; total: number }> = {
     daughterSkill: { main: 3023, sub: null, total: 3023 },
     daughterHidden: { main: 1897, sub: 1604, total: 3501 },
@@ -106,7 +112,7 @@ describe('calcCharacterWithTargets - 从马面开始', () => {
 });
 
 describe('calcTeam - 五开默认配置', () => {
-  const team = calcTeam(DEFAULT_TEAM);
+  const team = calcTeam(EXCEL_SAMPLE_TEAM);
 
   it('5 个角色的主/备总输出与 Excel 一致', () => {
     expect(team.members.map((member) => member.result.schools[member.result.mainSchool].total)).toEqual([
@@ -140,5 +146,38 @@ describe('calcResistanceTable - 抗性 9、实际秒数 6', () => {
     expect(row?.schools.wudidongDamage.error).toBe('错误');
     expect(row?.schools.wudidongHeal.error).toBe('错误');
     expect(row?.schools.putuo.error).toBe('错误');
+  });
+});
+
+describe('默认空白模板', () => {
+  it('单角色默认是 113 级空白，不内置 175 数据', () => {
+    expect(DEFAULT_CHARACTER.level).toBe(113);
+    expect(DEFAULT_CHARACTER.skill).toBe(0);
+    expect(DEFAULT_CHARACTER.agility).toBe(0);
+    expect(DEFAULT_CHARACTER.weaponDamage).toBe(0);
+    expect(DEFAULT_CHARACTER.otherDamage).toBe(0);
+    expect(DEFAULT_CHARACTER.fixedDamage).toBe(0);
+    expect(DEFAULT_CHARACTER.magicTraining).toBe(0);
+    expect(DEFAULT_CHARACTER.guildTreasure).toBe(0);
+  });
+
+  it('五开默认 5 个槽位都是空白', () => {
+    expect(DEFAULT_TEAM).toHaveLength(5);
+    for (const member of DEFAULT_TEAM) {
+      expect(member.level).toBe(113);
+      expect(member.skill).toBe(0);
+      expect(member.agility).toBe(0);
+      expect(member.weaponDamage).toBe(0);
+      expect(member.otherDamage).toBe(0);
+      expect(member.fixedDamage).toBe(0);
+      expect(member.guildTreasure).toBe(0);
+    }
+  });
+
+  it('空白五开不计入团队合计', () => {
+    const team = calcTeam(DEFAULT_TEAM);
+    expect(team.members.every((member) => !member.configured)).toBe(true);
+    expect(team.mainTotal).toBe(0);
+    expect(team.altTotal).toBe(0);
   });
 });

@@ -28,6 +28,7 @@ import { SECT_LABELS, SECT_SHORT_LABELS } from '@/domain/data/sects';
 import type { CharacterInput, TeamMemberResult } from '@/domain/types';
 import { useAppStore } from '@/store/useAppStore';
 import { formatNumber } from '@/lib/format';
+import { teamSlotName } from '@/lib/team';
 
 function MemberCard({
   member,
@@ -48,11 +49,17 @@ function MemberCard({
       <CardHeader className="flex-row items-center justify-between gap-2 border-b border-border/60 p-4">
         <div className="min-w-0">
           <CardTitle className="truncate text-sm">
-            {member.input.name ?? `队员${index + 1}`}
+            {teamSlotName(member.input.name, index)}
           </CardTitle>
           <div className="mt-1 flex flex-wrap gap-1">
-            <Badge variant="secondary">{SECT_SHORT_LABELS[member.input.sect]}</Badge>
-            <Badge variant="outline">{member.input.level} 级</Badge>
+            {member.configured ? (
+              <>
+                <Badge variant="secondary">{SECT_SHORT_LABELS[member.input.sect]}</Badge>
+                <Badge variant="outline">{member.input.level} 级</Badge>
+              </>
+            ) : (
+              <Badge variant="outline">未设置</Badge>
+            )}
           </div>
         </div>
         <Button type="button" variant="outline" size="sm" onClick={onEdit}>
@@ -61,49 +68,57 @@ function MemberCard({
         </Button>
       </CardHeader>
       <CardContent className="space-y-3 p-4">
-        <div>
-          <div className="text-xs text-muted-foreground">主流派 · {main.label}</div>
-          <div className="mt-1 grid grid-cols-3 gap-2 text-center">
+        {member.configured ? (
+          <>
             <div>
-              <div className="text-[11px] text-muted-foreground">主秒</div>
-              <div className="font-semibold tabular-nums">{formatNumber(main.main)}</div>
-            </div>
-            <div>
-              <div className="text-[11px] text-muted-foreground">副秒</div>
-              <div className="font-semibold tabular-nums">{formatNumber(main.sub)}</div>
-            </div>
-            <div>
-              <div className="text-[11px] text-muted-foreground">总输出</div>
-              <div className="font-semibold tabular-nums text-accent">
-                {formatNumber(main.total)}
-              </div>
-            </div>
-          </div>
-        </div>
-        {alt ? (
-          <div className="border-t border-border/60 pt-3">
-            <div className="text-xs text-muted-foreground">备用流派 · {alt.label}</div>
-            <div className="mt-1 grid grid-cols-3 gap-2 text-center">
-              <div>
-                <div className="text-[11px] text-muted-foreground">主秒</div>
-                <div className="font-semibold tabular-nums">{formatNumber(alt.main)}</div>
-              </div>
-              <div>
-                <div className="text-[11px] text-muted-foreground">副秒</div>
-                <div className="font-semibold tabular-nums">{formatNumber(alt.sub)}</div>
-              </div>
-              <div>
-                <div className="text-[11px] text-muted-foreground">总输出</div>
-                <div className="font-semibold tabular-nums text-accent">
-                  {formatNumber(alt.total)}
+              <div className="text-xs text-muted-foreground">主流派 · {main.label}</div>
+              <div className="mt-1 grid grid-cols-3 gap-2 text-center">
+                <div>
+                  <div className="text-[11px] text-muted-foreground">主秒</div>
+                  <div className="font-semibold tabular-nums">{formatNumber(main.main)}</div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-muted-foreground">副秒</div>
+                  <div className="font-semibold tabular-nums">{formatNumber(main.sub)}</div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-muted-foreground">总输出</div>
+                  <div className="font-semibold tabular-nums text-accent">
+                    {formatNumber(main.total)}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+            {alt ? (
+              <div className="border-t border-border/60 pt-3">
+                <div className="text-xs text-muted-foreground">备用流派 · {alt.label}</div>
+                <div className="mt-1 grid grid-cols-3 gap-2 text-center">
+                  <div>
+                    <div className="text-[11px] text-muted-foreground">主秒</div>
+                    <div className="font-semibold tabular-nums">{formatNumber(alt.main)}</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-muted-foreground">副秒</div>
+                    <div className="font-semibold tabular-nums">{formatNumber(alt.sub)}</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-muted-foreground">总输出</div>
+                    <div className="font-semibold tabular-nums text-accent">
+                      {formatNumber(alt.total)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
+                该门派没有备用流派。
+              </p>
+            )}
+          </>
         ) : (
-          <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
-            该门派没有备用流派。
-          </p>
+          <div className="rounded-lg border border-dashed border-border p-4 text-center text-xs leading-relaxed text-muted-foreground">
+            未设置 · 点“编辑”填写这个槽位
+          </div>
         )}
       </CardContent>
     </Card>
@@ -130,7 +145,7 @@ function TeamEditDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>编辑 {member.name ?? `队员${index + 1}`}</DialogTitle>
+          <DialogTitle>编辑 {teamSlotName(member.name, index)}</DialogTitle>
           <DialogDescription>
             只改这个槽位。可以把通用字段应用到全部，或把整套配置复制到其他槽位。
           </DialogDescription>
@@ -187,7 +202,7 @@ function TeamEditDialog({
               {team.map((item, itemIndex) =>
                 itemIndex === index ? null : (
                   <option key={itemIndex} value={itemIndex}>
-                    {item.name ?? `队员${itemIndex + 1}`}
+                    {teamSlotName(item.name, itemIndex)}
                   </option>
                 ),
               )}
@@ -207,7 +222,7 @@ export function TeamPage() {
   const teamResult = React.useMemo(() => calcTeam(team), [team]);
   const [editing, setEditing] = React.useState<number | null>(null);
 
-  const sectCount = new Set(team.map((member) => member.sect)).size;
+  const configuredCount = teamResult.members.filter((member) => member.configured).length;
 
   return (
     <div>
@@ -221,7 +236,11 @@ export function TeamPage() {
         <StatCard label="团队主输出" value={teamResult.mainTotal} tone="primary" hint="5 人主流派总输出合计" />
         <StatCard label="团队备输出" value={teamResult.altTotal} tone="accent" hint="备用流派合计" />
         <StatCard label="成员" value={team.length} hint="固定 5 个槽位" />
-        <StatCard label="门派数" value={sectCount} hint="当前队伍覆盖的门派" />
+        <StatCard
+          label="已配置"
+          value={`${configuredCount}/${team.length}`}
+          hint="填了任意属性才计数"
+        />
       </div>
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -261,29 +280,34 @@ export function TeamPage() {
                 const alt = member.result.altSchool
                   ? member.result.schools[member.result.altSchool]
                   : undefined;
+                const configured = member.configured;
                 return (
                   <TableRow key={member.input.name ?? index}>
                     <TableCell className="font-medium">
-                      {member.input.name ?? `队员${index + 1}`}
+                      {teamSlotName(member.input.name, index)}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {SECT_LABELS[member.input.sect]}
+                      {member.configured ? SECT_LABELS[member.input.sect] : '未设置'}
                     </TableCell>
                     <TableCell>{main.label}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatNumber(main.main)}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {configured ? formatNumber(main.main) : '—'}
+                    </TableCell>
                     <TableCell className="text-right tabular-nums text-muted-foreground">
-                      {formatNumber(main.sub)}
+                      {configured ? formatNumber(main.sub) : '—'}
                     </TableCell>
                     <TableCell className="text-right font-semibold tabular-nums text-accent">
-                      {formatNumber(main.total)}
+                      {configured ? formatNumber(main.total) : '—'}
                     </TableCell>
                     <TableCell>{alt?.label ?? '—'}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatNumber(alt?.main)}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {configured ? formatNumber(alt?.main) : '—'}
+                    </TableCell>
                     <TableCell className="text-right tabular-nums text-muted-foreground">
-                      {formatNumber(alt?.sub)}
+                      {configured ? formatNumber(alt?.sub) : '—'}
                     </TableCell>
                     <TableCell className="text-right font-semibold tabular-nums text-accent">
-                      {formatNumber(alt?.total)}
+                      {configured ? formatNumber(alt?.total) : '—'}
                     </TableCell>
                   </TableRow>
                 );

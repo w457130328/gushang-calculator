@@ -10,6 +10,7 @@ import { calcTeam } from '@/domain/calc/character';
 import { SECT_SHORT_LABELS } from '@/domain/data/sects';
 import { useAppStore } from '@/store/useAppStore';
 import { formatNumber } from '@/lib/format';
+import { teamSlotName } from '@/lib/team';
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -31,7 +32,7 @@ export function HomePage() {
             梦幻西游固伤计算器
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
-            7 种流派实时计算、0–25 抗性表、五开汇总和装备对比。默认 175 级示例，改一个数就能看到全套结果。
+            7 种流派实时计算、0–25 抗性表、五开汇总和装备对比。默认空白 113 级模板，改一个数就能看到全套结果。
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button asChild>
@@ -166,8 +167,8 @@ export function HomePage() {
             <div className="flex flex-wrap gap-1.5">
               {teamResult.members.map((member, index) => (
                 <Badge key={member.input.name ?? index} variant="secondary">
-                  {member.input.name ?? `队员${index + 1}`} ·{' '}
-                  {SECT_SHORT_LABELS[member.input.sect]}
+                  {teamSlotName(member.input.name, index)} ·{' '}
+                  {member.configured ? SECT_SHORT_LABELS[member.input.sect] : '未设置'}
                 </Badge>
               ))}
             </div>

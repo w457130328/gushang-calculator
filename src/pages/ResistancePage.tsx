@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { calcResistanceTable } from '@/domain/calc/character';
+import { calcResistanceTable, isBlankCharacter } from '@/domain/calc/character';
 import { getSchool, SCHOOL_KEYS, schoolsForSect, SECT_LABELS } from '@/domain/data/sects';
 import { useAppStore } from '@/store/useAppStore';
 import { formatNumber } from '@/lib/format';
@@ -79,6 +79,18 @@ export function ResistancePage() {
           </>
         }
       />
+
+      {isBlankCharacter(character) ? (
+        <Card className="mb-4 border-warning/30 bg-warning/[0.05]">
+          <CardContent className="p-4 text-sm leading-relaxed text-muted-foreground">
+            当前角色还是空白 113 级模板，表内显示的是公式常数；先到
+            <Link to="/calculator" className="mx-1 text-accent underline-offset-2 hover:underline">
+              固伤计算
+            </Link>
+            填写等级/技能/敏捷/装备。
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card className="mb-4">
         <CardContent className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-4">

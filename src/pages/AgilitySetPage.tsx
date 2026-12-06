@@ -25,7 +25,7 @@ import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/cn';
 
 export function AgilitySetPage() {
-  const [level, setLevel] = React.useState(175);
+  const [level, setLevel] = React.useState(113);
   const [school, setSchool] = React.useState<SchoolKey>('daughterSkill');
   const coeff = SCHOOL_COEFFICIENTS[school];
 

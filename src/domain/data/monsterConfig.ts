@@ -17,20 +17,14 @@ export const DEFAULT_MONSTERS: MonsterDefinition[] = MONSTERS.map((monster) => (
   note: monster.note,
 }));
 
-const values175: Record<string, MonsterResistanceValue> = Object.fromEntries(
-  MONSTERS.map((monster) => [
-    monsterId(monster.group, monster.name),
-    { resistance: monster.resistance, subResistance: monster.subResistance },
-  ]),
-);
+const EMPTY_VALUES: Record<string, MonsterResistanceValue> = {};
 
 export const DEFAULT_MONSTER_CONFIG: MonsterResistanceConfig = {
   monsters: DEFAULT_MONSTERS,
   levels: [
-    // 用户目前在 113 级，先留一张空表，方便在配置页直接录入
-    { level: 113, values: {} },
-    // Excel 里现成的 175 级参考表
-    { level: 175, values: values175 },
+    // 默认只保留空表，抗性数值由用户在“抗性配置”页按等级录入
+    { level: 113, values: { ...EMPTY_VALUES } },
+    { level: 175, values: { ...EMPTY_VALUES } },
   ],
 };
 

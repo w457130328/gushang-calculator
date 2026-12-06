@@ -25,22 +25,21 @@ export const DEFAULT_FIXED_DAMAGE_PARTS: FixedDamageParts = {
 };
 
 const BASE_CHARACTER: CharacterInput = {
-  name: '队长',
   sect: 'wudidong',
-  level: 175,
-  skill: 150,
-  agility: 2000,
-  weaponDamage: 500,
-  otherDamage: 80,
-  fixedDamage: 80,
-  runeCombo: 'double4',
+  level: 113,
+  skill: 0,
+  agility: 0,
+  weaponDamage: 0,
+  otherDamage: 0,
+  fixedDamage: 0,
+  runeCombo: 'none',
   hiddenWeapon: 0,
   hiddenWeaponHit: 0,
   formation: 'heaven',
   fixedRunes: 0,
-  magicTraining: 25,
+  magicTraining: 0,
   shenmu: 0,
-  guildTreasure: 0.01,
+  guildTreasure: 0,
   monsterResistance: 0,
   otherDamageParts: { ...DEFAULT_OTHER_DAMAGE_PARTS },
   fixedDamageParts: { ...DEFAULT_FIXED_DAMAGE_PARTS },
@@ -84,25 +83,47 @@ export const EXCEL_SAMPLE_CHARACTER = createCharacter({
   monsterResistance: 9,
 });
 
-export const DEFAULT_TEAM: CharacterInput[] = [
-  createCharacter({ name: '队长', sect: 'wudidong', hiddenWeapon: 0 }),
-  createCharacter({ name: '队员1', sect: 'daughter', hiddenWeapon: 160 }),
-  createCharacter({ name: '队员2', sect: 'daughter', hiddenWeapon: 160 }),
-  createCharacter({ name: '队员3', sect: 'earth', hiddenWeapon: 0 }),
-  createCharacter({ name: '队员4', sect: 'earth', hiddenWeapon: 0 }),
-];
+const SAMPLE_175_BASE: Partial<CharacterInput> = {
+  level: 175,
+  skill: 150,
+  agility: 2000,
+  weaponDamage: 500,
+  otherDamage: 80,
+  fixedDamage: 80,
+  runeCombo: 'double4',
+  hiddenWeaponHit: 0,
+  formation: 'heaven',
+  fixedRunes: 0,
+  magicTraining: 25,
+  shenmu: 0,
+  guildTreasure: 0.01,
+  monsterResistance: 0,
+};
 
-export const DEFAULT_DETAIL_BASE = createCharacter({ name: '提升前' });
-export const DEFAULT_DETAIL_TARGET = createCharacter({
-  name: '提升后',
-  agility: DEFAULT_CHARACTER.agility + 10,
-  weaponDamage: DEFAULT_CHARACTER.weaponDamage + 10,
+export const EXCEL_LEADER_SAMPLE = createCharacter({
+  ...SAMPLE_175_BASE,
+  name: '队长样例',
+  sect: 'wudidong',
+  hiddenWeapon: 0,
 });
 
-export const DEFAULT_GEM_BASE = createCharacter({ name: '宝石提升' });
-export const DEFAULT_GEM_UPGRADES: GemUpgrade[] = [
-  { id: 'gem-1', label: '武器太阳石 x1', stat: 'weaponDamage', amount: 8 },
+export const EXCEL_SAMPLE_TEAM: CharacterInput[] = [
+  createCharacter({ ...SAMPLE_175_BASE, name: '队长', sect: 'wudidong', hiddenWeapon: 0 }),
+  createCharacter({ ...SAMPLE_175_BASE, name: '队员1', sect: 'daughter', hiddenWeapon: 160 }),
+  createCharacter({ ...SAMPLE_175_BASE, name: '队员2', sect: 'daughter', hiddenWeapon: 160 }),
+  createCharacter({ ...SAMPLE_175_BASE, name: '队员3', sect: 'earth', hiddenWeapon: 0 }),
+  createCharacter({ ...SAMPLE_175_BASE, name: '队员4', sect: 'earth', hiddenWeapon: 0 }),
 ];
+
+export const DEFAULT_TEAM: CharacterInput[] = Array.from({ length: 5 }, () =>
+  createCharacter(),
+);
+
+export const DEFAULT_DETAIL_BASE = createCharacter({ name: '提升前' });
+export const DEFAULT_DETAIL_TARGET = createCharacter({ name: '提升后' });
+
+export const DEFAULT_GEM_BASE = createCharacter({ name: '宝石提升' });
+export const DEFAULT_GEM_UPGRADES: GemUpgrade[] = [];
 
 const equipmentRow = (
   id: string,
@@ -138,4 +159,4 @@ export const DEFAULT_EQUIPMENT_ROWS: Record<EquipmentCategory, EquipmentRow[]> =
 
 export const DEFAULT_MAIN_TARGETS = 1;
 export const DEFAULT_ALT_TARGETS = 2;
-export const DEFAULT_SHOE_BASE_AGILITY = 1450;
+export const DEFAULT_SHOE_BASE_AGILITY = 0;

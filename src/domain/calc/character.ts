@@ -271,15 +271,40 @@ export function calcCharacterWithTargets(
   return buildResult(input, targets);
 }
 
+export function isBlankCharacter(input: CharacterInput): boolean {
+  return (
+    input.runeCombo === 'none' &&
+    input.skill === 0 &&
+    input.agility === 0 &&
+    input.weaponDamage === 0 &&
+    input.otherDamage === 0 &&
+    input.fixedDamage === 0 &&
+    input.hiddenWeapon === 0 &&
+    input.hiddenWeaponHit === 0 &&
+    input.fixedRunes === 0 &&
+    input.magicTraining === 0 &&
+    input.shenmu === 0 &&
+    input.guildTreasure === 0
+  );
+}
+
 export function calcTeam(team: CharacterInput[]): TeamResult {
-  const members = team.map((input) => ({ input, result: calcCharacter(input) }));
+  const members = team.map((input) => ({
+    input,
+    result: calcCharacter(input),
+    configured: !isBlankCharacter(input),
+  }));
   const mainTotal = members.reduce(
-    (sum, member) => sum + (member.result.schools[member.result.mainSchool].total ?? 0),
+    (sum, member) =>
+      sum +
+      (member.configured ? (member.result.schools[member.result.mainSchool].total ?? 0) : 0),
     0,
   );
   const altTotal = members.reduce((sum, member) => {
     const alt = member.result.altSchool;
-    return sum + (alt ? (member.result.schools[alt].total ?? 0) : 0);
+    return (
+      sum + (member.configured && alt ? (member.result.schools[alt].total ?? 0) : 0)
+    );
   }, 0);
 
   return { members, mainTotal, altTotal };
